@@ -1,0 +1,1 @@
+Official code examples and a Python SDK prototype for the DomSect Extract API — turn raw web pages into clean, structured JSON.
