@@ -22,10 +22,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
 
-API_KEY = os.environ.get("DOMSECT_API_KEY")
-if not API_KEY:
-    sys.exit("Set DOMSECT_API_KEY first: export DOMSECT_API_KEY='sk-domsect-...'")
-
 URLS = [
     "https://www.ebay.com/itm/267768858579",
     # add your own target pages here
@@ -37,7 +33,7 @@ MAX_WORKERS = 4
 MAX_429_RETRIES = 4
 
 
-def extract_one(url):
+def extract_one(url, api_key):
     """Returns (url, ok, payload). Never raises."""
     payload = {
         "url": url,
@@ -45,7 +41,7 @@ def extract_one(url):
         "engine": ENGINE,
         "stealth": False,
     }
-    headers = {"Authorization": f"Bearer {API_KEY}"}
+    headers = {"Authorization": f"Bearer {api_key}"}
     for attempt in range(MAX_429_RETRIES + 1):
         try:
             r = requests.post(
@@ -69,9 +65,13 @@ def extract_one(url):
 
 
 def main():
+    api_key = os.environ.get("DOMSECT_API_KEY")
+    if not api_key:
+        sys.exit("Set DOMSECT_API_KEY first: export DOMSECT_API_KEY='sk-domsect-...'")
+
     results, credits_spent = [], 0
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        futures = {pool.submit(extract_one, u): u for u in URLS}
+        futures = {pool.submit(extract_one, u, api_key): u for u in URLS}
         for f in as_completed(futures):
             url, ok, payload = f.result()
             results.append((url, ok, payload))

@@ -20,14 +20,6 @@ import sys
 
 import requests
 
-ENGINE = sys.argv[1] if len(sys.argv) > 1 else "iris"
-if ENGINE not in ("iris", "athena", "navajo"):
-    sys.exit("engine must be one of: iris, athena, navajo")
-
-API_KEY = os.environ.get("DOMSECT_API_KEY")
-if not API_KEY:
-    sys.exit("Set DOMSECT_API_KEY first: export DOMSECT_API_KEY='sk-domsect-...'")
-
 # Describe the shape you want; the API returns data in exactly this shape
 # on successful runs.
 SCHEMA = {
@@ -38,27 +30,41 @@ SCHEMA = {
     "specifications": "array",
 }
 
-resp = requests.post(
-    "https://api.domsect.io/v1/extract",
-    headers={"Authorization": f"Bearer {API_KEY}"},
-    json={
-        "url": "https://www.ebay.com/itm/267768858579",
-        "schema_definition": SCHEMA,
-        "engine": ENGINE,
-        "stealth": False,
-    },
-    timeout=90,
-)
 
-if resp.status_code == 422:
-    # Extraction failed to produce schema-valid output — costs 0 credits.
-    # Typical fixes: simplify the schema, or step up to athena.
-    sys.exit(f"422 extraction failed (0 credits charged): {resp.text[:200]}")
-resp.raise_for_status()
+def main():
+    engine = sys.argv[1] if len(sys.argv) > 1 else "iris"
+    if engine not in ("iris", "athena", "navajo"):
+        sys.exit("engine must be one of: iris, athena, navajo")
 
-body = resp.json()
-print(f"engine:      {ENGINE}")
-print(f"latency_ms:  {body['latency_ms']}")
-print(f"credits:     {body['usage']['credits']}")
-print("data:")
-print(json.dumps(body["data"], indent=2, ensure_ascii=False))
+    api_key = os.environ.get("DOMSECT_API_KEY")
+    if not api_key:
+        sys.exit("Set DOMSECT_API_KEY first: export DOMSECT_API_KEY='sk-domsect-...'")
+
+    resp = requests.post(
+        "https://api.domsect.io/v1/extract",
+        headers={"Authorization": f"Bearer {api_key}"},
+        json={
+            "url": "https://www.ebay.com/itm/267768858579",
+            "schema_definition": SCHEMA,
+            "engine": engine,
+            "stealth": False,
+        },
+        timeout=90,
+    )
+
+    if resp.status_code == 422:
+        # Extraction failed to produce schema-valid output — costs 0 credits.
+        # Typical fixes: simplify the schema, or step up to athena.
+        sys.exit(f"422 extraction failed (0 credits charged): {resp.text[:200]}")
+    resp.raise_for_status()
+
+    body = resp.json()
+    print(f"engine:      {engine}")
+    print(f"latency_ms:  {body['latency_ms']}")
+    print(f"credits:     {body['usage']['credits']}")
+    print("data:")
+    print(json.dumps(body["data"], indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
