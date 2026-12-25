@@ -1,0 +1,19 @@
+name: Syntax checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check Python examples and SDK
+        run: python3 -m compileall -q quickstart sdk/python
+      - name: Check Node.js example
+        run: node --check quickstart/04_nodejs_hello.mjs
