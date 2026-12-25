@@ -71,7 +71,8 @@ def extract_one(url):
 def main():
     results, credits_spent = [], 0
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        futures = {pool.submit(extract_one, u): u for u in URLS}
+        urls = (url.strip() for url in URLS)
+        futures = [pool.submit(extract_one, url) for url in urls if url]
         for f in as_completed(futures):
             url, ok, payload = f.result()
             results.append((url, ok, payload))
