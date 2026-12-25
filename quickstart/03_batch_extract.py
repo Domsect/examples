@@ -56,7 +56,10 @@ def extract_one(url):
             return url, False, f"network error: {e} (0 credits)"
 
         if r.status_code == 200:
-            body = r.json()
+            try:
+                body = r.json()
+            except ValueError:
+                return url, False, "HTTP 200: invalid JSON"
             return url, True, body
         if r.status_code == 429:
             wait = int(r.headers.get("Retry-After", 2 ** attempt))
