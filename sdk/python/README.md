@@ -7,11 +7,14 @@ A thin typed client over `POST /v1/extract`. One dependency: `requests`.
 
 ## Install
 
+Replace `/path/to/examples` with the absolute path to this checkout so the
+import works from any directory. Alternatively, copy `sdk/python/domsect/`
+into your project instead of setting `PYTHONPATH`.
+
 ```bash
 pip install requests
 export DOMSECT_API_KEY="sk-domsect-..."   # get one at https://domsect.io
-# add the sdk/python directory to PYTHONPATH, or copy domsect/ into your project
-export PYTHONPATH="$PWD/sdk/python:$PYTHONPATH"
+export PYTHONPATH="/path/to/examples/sdk/python${PYTHONPATH:+:$PYTHONPATH}"
 ```
 
 ## Usage
