@@ -118,8 +118,26 @@ class DomSectClient:
         self._timeout = timeout
         self._max_429_retries = max_429_retries
         self._session = requests.Session()
+        self._closed = False
         self._session.headers.update({"Authorization": f"Bearer {key}"})
         self.credits_used = 0  # running tally for this client instance
+
+    def close(self) -> None:
+        """Release the HTTP session. Repeated calls are safe."""
+        if not self._closed:
+            self._session.close()
+            self._closed = True
+
+    def _ensure_open(self) -> None:
+        if self._closed:
+            raise DomSectError("DomSectClient is closed")
+
+    def __enter__(self) -> DomSectClient:
+        self._ensure_open()
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback) -> None:
+        self.close()
 
     def extract(
         self,
@@ -138,6 +156,7 @@ class DomSectClient:
             engine: "iris" (1 credit), "athena" (2), "navajo" (3, US-soil).
             stealth: Reserved; keep False for now.
         """
+        self._ensure_open()
         if engine not in ENGINE_CREDITS:
             raise BadRequestError(f"engine must be one of {sorted(ENGINE_CREDITS)}")
 
