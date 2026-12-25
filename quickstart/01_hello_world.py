@@ -14,24 +14,30 @@ import sys
 
 import requests
 
-API_KEY = os.environ.get("DOMSECT_API_KEY")
-if not API_KEY:
-    sys.exit("Set DOMSECT_API_KEY first: export DOMSECT_API_KEY='sk-domsect-...'")
 
-resp = requests.post(
-    "https://api.domsect.io/v1/extract",
-    headers={"Authorization": f"Bearer {API_KEY}"},
-    json={
-        "url": "https://www.ebay.com/itm/267768858579",
-        "schema_definition": {"title": "string", "price": "string"},
-        "engine": "iris",  # 1 credit/page. "athena" for complex DOM, "navajo" for 100% US-soil (3 credits/page)
-        "stealth": False,
-    },
-    timeout=60,
-)
-resp.raise_for_status()
+def main():
+    api_key = os.environ.get("DOMSECT_API_KEY")
+    if not api_key:
+        sys.exit("Set DOMSECT_API_KEY first: export DOMSECT_API_KEY='sk-domsect-...'")
 
-body = resp.json()
-print("data:      ", body["data"])
-print("latency_ms:", body["latency_ms"])
-print("credits:   ", body["usage"]["credits"])
+    resp = requests.post(
+        "https://api.domsect.io/v1/extract",
+        headers={"Authorization": f"Bearer {api_key}"},
+        json={
+            "url": "https://www.ebay.com/itm/267768858579",
+            "schema_definition": {"title": "string", "price": "string"},
+            "engine": "iris",  # 1 credit/page. "athena" for complex DOM, "navajo" for 100% US-soil (3 credits/page)
+            "stealth": False,
+        },
+        timeout=60,
+    )
+    resp.raise_for_status()
+
+    body = resp.json()
+    print("data:      ", body["data"])
+    print("latency_ms:", body["latency_ms"])
+    print("credits:   ", body["usage"]["credits"])
+
+
+if __name__ == "__main__":
+    main()
