@@ -16,26 +16,29 @@ export PYTHONPATH="$PWD/sdk/python:$PYTHONPATH"
 
 ## Usage
 
+Reuse one client for multiple extractions. A `with` block closes its HTTP
+session even if an exception escapes. Otherwise, call `client.close()` in
+a `finally` block. Closing twice is safe; create a new client after closing.
+
 ```python
 from domsect import DomSectClient, ExtractionFailedError
 
-client = DomSectClient()  # reads DOMSECT_API_KEY
+with DomSectClient() as client:  # reads DOMSECT_API_KEY
+    result = client.extract(
+        "https://www.ebay.com/itm/267768858579",
+        schema={"title": "string", "price": "string", "in_stock": "boolean"},
+        engine="iris",  # "athena" (2 credits) for complex DOM, "navajo" (3) for 100% US-soil
+    )
 
-result = client.extract(
-    "https://www.ebay.com/itm/267768858579",
-    schema={"title": "string", "price": "string", "in_stock": "boolean"},
-    engine="iris",  # "athena" (2 credits) for complex DOM, "navajo" (3) for 100% US-soil
-)
+    print(result.data)          # {"title": ..., "price": ..., "in_stock": ...}
+    print(result.latency_ms)    # e.g. 2140
+    print(result.credits)       # credits this call cost (0 unless HTTP 200)
+    print(client.credits_used)  # running tally for this client instance
 
-print(result.data)          # {"title": ..., "price": ..., "in_stock": ...}
-print(result.latency_ms)    # e.g. 2140
-print(result.credits)       # credits this call cost (0 unless HTTP 200)
-print(client.credits_used)  # running tally for this client instance
-
-try:
-    client.extract("https://example.com/odd-page", schema={"title": "string"})
-except ExtractionFailedError as e:
-    print("422, 0 credits charged:", e)
+    try:
+        client.extract("https://example.com/odd-page", schema={"title": "string"})
+    except ExtractionFailedError as e:
+        print("422, 0 credits charged:", e)
 ```
 
 ## Errors
