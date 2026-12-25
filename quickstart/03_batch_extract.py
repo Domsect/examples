@@ -59,6 +59,8 @@ def extract_one(url):
             body = r.json()
             return url, True, body
         if r.status_code == 429:
+            if attempt == MAX_429_RETRIES:
+                break
             wait = int(r.headers.get("Retry-After", 2 ** attempt))
             time.sleep(wait)
             continue
