@@ -68,6 +68,13 @@ def extract_one(url):
     return url, False, "rate limited after retries"
 
 
+def print_result(message):
+    try:
+        print(message)
+    except UnicodeEncodeError:
+        print(message.encode("ascii", errors="backslashreplace").decode("ascii"))
+
+
 def main():
     results, credits_spent = [], 0
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
@@ -77,20 +84,20 @@ def main():
             results.append((url, ok, payload))
             if ok:
                 credits_spent += payload["usage"]["credits"]
-                print(f"[OK]   {url}  ({payload['usage']['credits']} credits, {payload['latency_ms']}ms)")
+                print_result(f"[OK]   {url}  ({payload['usage']['credits']} credits, {payload['latency_ms']}ms)")
             else:
-                print(f"[FAIL] {url}  {payload}")
+                print_result(f"[FAIL] {url}  {payload}")
 
     ok_n = sum(1 for _, ok, _ in results if ok)
     print(f"\n{ok_n}/{len(results)} pages extracted, {credits_spent} credits spent.")
 
-    with open("batch_results.json", "w") as fh:
+    with open("batch_results.json", "w", encoding="utf-8") as fh:
         json.dump(
             [{"url": u, "ok": ok, "data": p.get("data") if ok else None, "error": None if ok else p}
              for u, ok, p in results],
             fh, indent=2, ensure_ascii=False,
         )
-    print("Saved → batch_results.json")
+    print("Saved to batch_results.json")
 
 
 if __name__ == "__main__":

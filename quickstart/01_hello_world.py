@@ -32,6 +32,9 @@ resp = requests.post(
 resp.raise_for_status()
 
 body = resp.json()
-print("data:      ", body["data"])
+try:
+    print(f"data:       {body['data']}")
+except UnicodeEncodeError:
+    print(f"data:       {body['data']!a}")
 print("latency_ms:", body["latency_ms"])
 print("credits:   ", body["usage"]["credits"])
