@@ -1,0 +1,17 @@
+name: Python dependencies
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  imports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check for undocumented Python dependencies
+        run: python3 -I -S .github/check_imports.py
