@@ -49,7 +49,8 @@ except ExtractionFailedError as e:
 | `RateLimitError` | 429 | — | Retried with backoff `max_429_retries` times, then raised |
 | `ServerError` | 5xx | 0 credits | Gateway / model failure |
 
-`DomSectError` is the base class — catch it to handle everything.
+Catch `DomSectError` to handle all exceptions in the table. For timeouts and
+connection failures, catch `requests.exceptions.RequestException` separately.
 
 ## Design notes
 
