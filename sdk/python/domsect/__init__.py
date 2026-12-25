@@ -152,6 +152,9 @@ class DomSectClient:
 
         if resp.status_code == 200:
             body = resp.json()
+            if not isinstance(body, dict) or not isinstance(body.get("data"), dict):
+                raise DomSectError("HTTP 200: expected a data object")
+
             result = ExtractionResult(
                 data=body["data"],
                 latency_ms=body.get("latency_ms", 0),
