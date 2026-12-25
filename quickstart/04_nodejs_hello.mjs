@@ -11,6 +11,7 @@ if (!apiKey) {
 
 const res = await fetch("https://api.domsect.io/v1/extract", {
   method: "POST",
+  signal: AbortSignal.timeout(60_000),
   headers: {
     Authorization: `Bearer ${apiKey}`,
     "Content-Type": "application/json",
