@@ -12,11 +12,25 @@ into clean, structured JSON, billed per successful page.
    ```bash
    export DOMSECT_API_KEY="sk-domsect-..."
    ```
-3. Run the hello-world:
+3. From the repository root, choose one hello-world example:
+
+   **Python**
    ```bash
    pip install requests
    python quickstart/01_hello_world.py
    ```
+
+   **Node.js** — [install Node.js](https://nodejs.org/en/download) (18 or newer).
+   The script uses built-in `fetch`, so you don't need Python or any npm packages.
+
+   ```bash
+   node --version
+   node quickstart/04_nodejs_hello.mjs
+   ```
+
+   The script reads `DOMSECT_API_KEY` from the shell you used in step 2.
+   A successful run costs 1 credit with `iris` and prints the extracted title
+   and price, latency in milliseconds, and credits used.
 
 ## What's in this repo
 
