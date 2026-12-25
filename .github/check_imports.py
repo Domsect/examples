@@ -20,12 +20,14 @@ def is_local(directory, name):
 
 allowed = sys.stdlib_module_names | {"requests"}
 errors = []
-for root in (Path("quickstart"), Path("sdk/python")):
+sdk_root = Path("sdk/python")
+for root in (Path("quickstart"), sdk_root):
     for path in sorted(root.rglob("*.py")):
         tree = ast.parse(path.read_bytes(), filename=str(path))
+        import_dir = sdk_root if root == sdk_root else path.parent
         for line, module in imports(tree):
             name = module.split(".", 1)[0]
-            if name not in allowed and not is_local(root, name):
+            if name not in allowed and not is_local(import_dir, name):
                 errors.append(f"{path}:{line}: unexpected dependency '{name}'")
 
 if errors:
