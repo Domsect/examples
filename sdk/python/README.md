@@ -38,6 +38,14 @@ except ExtractionFailedError as e:
     print("422, 0 credits charged:", e)
 ```
 
+## Calling from asyncio
+
+Run [the offline example](asyncio_example.py) from the repository root with
+`python3 sdk/python/asyncio_example.py` (Python 3.9+, no key or dependencies).
+It uses a synthetic client. In your coroutine, pass an existing `DomSectClient`
+to `extract_title`. Pass the method itself to `asyncio.to_thread`: calling
+`client.extract(...)` before handing it off would block the event loop.
+
 ## Errors
 
 | Exception | HTTP | Billed? | Meaning |
