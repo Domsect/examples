@@ -61,4 +61,7 @@ print(f"engine:      {ENGINE}")
 print(f"latency_ms:  {body['latency_ms']}")
 print(f"credits:     {body['usage']['credits']}")
 print("data:")
-print(json.dumps(body["data"], indent=2, ensure_ascii=False))
+try:
+    print(json.dumps(body["data"], indent=2, ensure_ascii=False))
+except UnicodeEncodeError:
+    print(json.dumps(body["data"], indent=2))
