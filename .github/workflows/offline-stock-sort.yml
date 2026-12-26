@@ -1,0 +1,17 @@
+name: Offline stock sorting
+
+on:
+  pull_request:
+    paths:
+      - 'offline/*sort_products_by_stock.py'
+      - '.github/workflows/offline-stock-sort.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stock-sort-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m unittest discover -s offline -p test_sort_products_by_stock.py
