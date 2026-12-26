@@ -34,6 +34,15 @@ examples/
         └── example.py     #   End-to-end demo
 ```
 
+## Offline example: sort products by stock
+
+Run `python3 offline/sort_products_by_stock.py` with synthetic extraction data.
+Known stock counts sort highest first (including zero); missing, null, or
+invalid counts come last. Equal counts and unknowns keep their input order.
+No API key, network access, or dependencies are needed.
+
+Run the tests with `python3 -m unittest discover -s offline -p test_sort_products_by_stock.py`.
+
 ## Engines & billing
 
 | Engine | Credits/page | Use when |
